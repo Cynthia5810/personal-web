@@ -10,30 +10,22 @@ export default function MusicPlayer() {
   const [showTip, setShowTip]     = useState(false);
   const audioRef = useRef(null);
 
-  // 第一次点击时才加载音频（避免浏览器自动播放限制）
   const toggle = () => {
-    if (!visible) {
-      setVisible(true);
-      // audio 元素会在下一帧渲染，然后 useEffect 负责 play
-      setPlaying(true);
-      return;
-    }
-    if (!audioRef.current) return;
-    if (playing) {
-      audioRef.current.pause();
-      setPlaying(false);
-    } else {
-      audioRef.current.play().catch(() => {});
-      setPlaying(true);
-    }
+    setVisible(true);
+    setPlaying(value => !value);
   };
 
-  // visible 变为 true 后挂载 audio 并播放
   useEffect(() => {
-    if (visible && playing && audioRef.current) {
-      audioRef.current.play().catch(() => {});
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (!playing) {
+      audio.pause();
+      return;
     }
-  }, [visible]);
+    let cancelled = false;
+    audio.play().catch(() => { if (!cancelled) setPlaying(false); });
+    return () => { cancelled = true; };
+  }, [visible, playing]);
 
   return (
     <>

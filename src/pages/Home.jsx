@@ -1,65 +1,68 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Droplets, GraduationCap, Leaf, Network, Sun, Boxes } from 'lucide-react';
-
-const hotspots = [
-  { id: 'resources', label: '关键资源', detail: '锂辉石提锂 · 盐湖分离', x: 19, y: 31, r: 17, color: '#f2b44d', Icon: Boxes },
-  { id: 'water', label: '水系统', detail: '净水 · 绿色分离', x: 35, y: 46, r: 15, color: '#43bfd8', Icon: Droplets },
-  { id: 'carbon', label: '碳与光', detail: '光催化 · CO₂ 还原', x: 63, y: 29, r: 18, color: '#e7bd45', Icon: Sun },
-  { id: 'health', label: '环境健康', detail: '抗菌 · 环境修复', x: 70, y: 48, r: 14, color: '#71c797', Icon: Leaf },
-  { id: 'knowledge', label: '知识培养', detail: '化学教学 · 人才培养', x: 30, y: 70, r: 18, color: '#b795df', Icon: GraduationCap },
-  { id: 'intelligence', label: '交流连接', detail: '展览 · 协作 · 交流', x: 72, y: 70, r: 18, color: '#7fa7dd', Icon: Network },
-];
+import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ArrowUpRight, X, ChevronRight, ChevronLeft, MousePointerClick } from 'lucide-react';
+import world from '../assets/world.webp';
+import { getProject, skills } from '../data/projects';
+import { topics } from '../data/topics';
+import SkillIcon from '../components/SkillIcon';
 
 export default function Home() {
-  const [activeId, setActiveId] = useState('carbon');
-  const navigate = useNavigate();
-  const active = hotspots.find((item) => item.id === activeId);
-  const worldImage = `${import.meta.env.BASE_URL}sustainable-world.png`;
+  const dialog = useRef(null);
+  const [index, setIndex] = useState(0);
+  const topic = topics[index];
+  const project = getProject(topic.project);
 
   return (
-    <main className="cover-page">
-      <section className="cover-stage">
-        <header className="cover-title">
-          <p>A PERSONAL SYSTEMS ATLAS · 2026</p>
-          <h1>从资源到生活</h1>
-          <span>在能源、环境与人的成长之间，寻找可持续未来的连接方式。</span>
-        </header>
-
-        <div className={`cover-world ${active ? 'has-focus' : ''}`}>
-          <img className="cover-world-base" src={worldImage} alt="从资源到生活的可持续系统图谱" />
-          {active && (
-            <img
-              className="cover-world-focus"
-              src={worldImage}
-              alt=""
-              style={{
-                '--focus-x': `${active.x}%`,
-                '--focus-y': `${active.y}%`,
-                '--focus-r': `${active.r}%`,
-              }}
-            />
-          )}
-
-          {hotspots.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`cover-hotspot ${activeId === item.id ? 'is-active' : ''}`}
-              style={{ '--x': `${item.x}%`, '--y': `${item.y}%`, '--spot': item.color }}
-              onClick={() => setActiveId(item.id)}
-              aria-label={`${item.label}：${item.detail}`}
-            >
-              <i />
-              <span><item.Icon size={13} /> {item.label}<small>{item.detail}</small></span>
-            </button>
-          ))}
+    <>
+      <section className="hero">
+        <div className="wrap hero-inner">
+          <div className="introduction">
+            <p className="kicker">Personal Atlas <i/> 2026</p>
+            <h1>从资源<span>，</span><br/>到生活<span>。</span></h1>
+            <p className="lead">我是石奉艳。在 Monash 读化工博士期间，我研究如何从矿石中提取锂。现在，我参与技术尽调与成果转化，业余做产品原型和手工。</p>
+            <div className="actions">
+              <Link className="primary" to="/portfolio">探索技能包 <ArrowRight size={18}/></Link>
+              <Link className="secondary" to="/projects">查看项目 <ArrowUpRight size={17}/></Link>
+            </div>
+          </div>
+          <div className="scene">
+            <img src={world} width="1536" height="1024" fetchPriority="high" alt="矿山、水池、光反应器、教室与展厅组成的微缩世界" />
+            {topics.map((item, i) => (
+              <button key={item.label} className="pin" aria-haspopup="dialog"
+                style={{ left: item.x + '%', top: item.y + '%', '--pin': item.color }}
+                onClick={() => { setIndex(i); dialog.current.showModal(); }}>
+                <span><i/>{item.label}</span>
+              </button>
+            ))}
+          </div>
+          <p className="hint"><MousePointerClick size={16}/> 点击图中标签，探索相关项目</p>
         </div>
-
-        <button className="open-letter" onClick={() => navigate('/portfolio')}>
-          开启个人主页 <ArrowRight size={17} />
-        </button>
       </section>
-    </main>
+      <div className="wrap">
+        <section className="directory" aria-label="技能包目录">
+          {skills.map(skill => (
+            <Link key={skill.id} to={'/portfolio?skill=' + skill.id}>
+              <SkillIcon id={skill.id}/>
+              <div><h2>{skill.title}</h2><p>{skill.summary}</p></div>
+              <ArrowUpRight className="jump" size={17}/>
+            </Link>
+          ))}
+        </section>
+      </div>
+      <dialog ref={dialog} aria-labelledby="topic-title" onClick={e => { if (e.target === dialog.current) dialog.current.close(); }}>
+        <div className="topic-body">
+          <div className="topic-nav">
+            <button aria-label="上一个主题" onClick={() => setIndex((index + topics.length - 1) % topics.length)}><ChevronLeft/></button>
+            <span>0{index+1} / 0{topics.length}</span>
+            <button aria-label="下一个主题" onClick={() => setIndex((index + 1) % topics.length)}><ChevronRight/></button>
+            <button aria-label="关闭" onClick={() => dialog.current.close()}><X/></button>
+          </div>
+          <div aria-live="polite">
+            <h2 id="topic-title">{topic.label}</h2><p>{topic.text}</p>
+            <Link className="line-link" state={{ from: "/" }} to={'/projects/' + project.id}>{project.title} <ArrowRight size={18}/></Link>
+          </div>
+        </div>
+      </dialog>
+    </>
   );
 }

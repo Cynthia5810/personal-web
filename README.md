@@ -1,64 +1,41 @@
-# 从资源到生活
+# 从资源到生活 · 石奉艳
 
-一个以 3D 可持续世界为入口的个人作品集。
+[GitHub Pages 线上版本](https://cynthia5810.github.io/personal-web/)
 
-[![打开最终版个人网页](https://img.shields.io/badge/打开最终版个人网页-2F6B5F?style=for-the-badge&logo=githubpages&logoColor=white)](https://cynthia5810.github.io/personal-web/)
+这是一份以技能包为主线的个人作品集。首页沿用可持续世界插画，六个主题可打开说明并进入具体项目。访客也可以直接从化工研究、技术尽调、产品设计和手工制作四个方向浏览。
 
-**在线访问：** [https://cynthia5810.github.io/personal-web/](https://cynthia5810.github.io/personal-web/)
+## 预览和检查
 
-![可持续系统图谱](public/sustainable-world.png)
+项目使用 React、React Router、Vite 和 Tailwind CSS。本地已用 Node.js 20.20.2 验证。
 
-## 项目概念
-
-网站没有采用传统简历的信息流作为开场，而是把个人经历放入一个相互连接的可持续系统：
-
-`关键资源 → 绿色分离 → 光与碳转化 → 环境健康 → 知识培养 → 交流连接`
-
-首页的 3D 图谱包含六个主题：
-
-| 主题 | 代表内容 |
-| --- | --- |
-| 关键资源 | 锂辉石提锂、盐湖分离、新能源上游资源 |
-| 水系统 | 水净化、绿色分离、水环境 |
-| 碳与光 | 光催化、二氧化碳还原、低碳转化 |
-| 环境健康 | 光催化抗菌、环境修复、健康空间 |
-| 知识培养 | 化学教学、科研训练、人才培养 |
-| 交流连接 | 展览组织、跨领域协作、知识传播 |
-
-## 页面
-
-- **系统图谱**：以可交互的 3D 世界建立个人叙事
-- **个人主页**：介绍研究背景、跨领域探索与核心能力
-- **项目作品**：呈现科研、行业调研、AI 产品和创客实践
-- **成长时间线**：梳理学习、研究与实践经历
-- **世界地图**：连接不同城市中的项目经验
-
-## 本地运行
-
-```bash
-npm install
+```sh
+npm ci
 npm run dev
 ```
 
-生产构建：
+打开终端显示的地址，路径为 /personal-web/。以下命令分别检查代码、内容关联和生产构建。
 
-```bash
+```sh
+npm run lint
+node --test
 npm run build
+npm run preview
 ```
 
-## 技术栈
+## 内容维护
 
-React · Vite · React Router · Tailwind CSS · Lucide React · GitHub Pages
+| 文件 | 用途 |
+| --- | --- |
+| src/data/topics.js | 首页主题的位置、说明、关联项目 ID |
+| src/data/projects.js | 技能包、项目阶段、介绍和详情 |
+| src/data/timeline.js | 成长经历与项目入口 |
+| src/pages/Home.jsx | 首页图谱与自我介绍 |
+| src/pages/Projects.jsx | 项目筛选、详情与 PetWatch 模拟状态 |
+| src/components/WorldMap.jsx | 城市足迹，按项目的 city 字段匹配 |
+| src/assets/world.webp | 由 public/sustainable-world.png 压缩得到的首页插画 |
 
-## 主要文件
+项目 ID 用于已有链接，增加项目时请分配新的 ID。地图使用 world-atlas 的陆地数据，随地图组件按需加载。页面使用系统字体。显示在 PetWatch 示例中的状态只在本地切换。
 
-```text
-src/pages/Home.jsx          3D 系统图谱开场页
-src/pages/Portfolio.jsx     完整个人主页
-src/pages/Projects.jsx      项目列表与详情
-src/pages/Timeline.jsx      成长时间线
-src/data/                   项目与经历数据
-public/sustainable-world.png
-```
+## 发布
 
-推送到 `main` 分支后，GitHub Actions 会自动构建并发布网站。
+路由采用 HashRouter，保留了 /、/portfolio、/projects、/projects/:id、/timeline。推送 main 会触发 GitHub Actions 构建并部署至 GitHub Pages。公开前请核对个人经历、项目阶段和联系方式。

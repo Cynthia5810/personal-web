@@ -1,79 +1,31 @@
-import { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
-
-const NAV_ITEMS = [
-  { label: '关于我',   path: '/'         },
-  { label: '全部产出', path: '/projects'  },
-  { label: '成长历程', path: '/timeline'  },
-];
+import { useState, useRef } from 'react';
+import { NavLink, Link } from 'react-router-dom';
+import { Menu, X, ArrowUpRight } from 'lucide-react';
 
 export default function Navbar() {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  useEffect(() => {
-    const fn = () => setIsScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', fn);
-    return () => window.removeEventListener('scroll', fn);
-  }, []);
-
-  const handleNav = (item) => {
-    setMobileOpen(false);
-    navigate(item.path);
-    window.scrollTo(0, 0);
-  };
-
-  const isActive = (item) => location.pathname === item.path;
-
+  const [open, setOpen] = useState(false);
+  const menu = useRef(null);
   return (
-    <nav className={`fixed top-0 w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-white/85 backdrop-blur-md shadow-sm py-3' : 'bg-transparent py-5'}`}>
-      <div className="max-w-6xl mx-auto px-6 flex justify-between items-center">
-        <div
-          className="text-xl font-bold tracking-tighter text-indigo-600 cursor-pointer"
-          onClick={() => { navigate('/'); window.scrollTo(0, 0); }}
-        >
-          石奉艳<span className="text-slate-900">.bio</span>
-        </div>
-
-        {/* 桌面导航 */}
-        <div className="hidden md:flex items-center space-x-7">
-          {NAV_ITEMS.map(item => (
-            <button
-              key={item.label}
-              onClick={() => handleNav(item)}
-              className={`text-sm font-medium transition-colors hover:text-indigo-600 ${isActive(item) ? 'text-indigo-600' : 'text-slate-600'}`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-
-        {/* 移动端汉堡 */}
-        <button
-          className="md:hidden p-2 rounded-lg hover:bg-slate-100 transition-colors text-slate-700"
-          onClick={() => setMobileOpen(v => !v)}
-        >
-          {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+    <header className="mast" onKeyDown={event => {
+      if (event.key === 'Escape') { setOpen(false); menu.current.focus(); }
+    }} onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
+      <div className="wrap mast-inner">
+        <Link to="/" className="brand" onClick={() => setOpen(false)}>
+          <img src={import.meta.env.BASE_URL + 'favicon.svg'} width="38" height="38" alt="" />
+          石奉艳 <span>Fengyan Shi</span>
+        </Link>
+        <button className="menu-button" aria-expanded={open} aria-controls="main-nav" ref={menu}
+          aria-label={open ? '收起导航' : '展开导航'} onClick={() => setOpen(!open)}>
+          {open ? <X/> : <Menu/>}
         </button>
+        <nav id="main-nav" aria-label="主导航" className={open ? 'opened' : ''} onClick={() => setOpen(false)}>
+          <NavLink to="/">首页</NavLink>
+          <NavLink to="/portfolio">技能包</NavLink>
+          <NavLink to="/projects">项目集</NavLink>
+          <NavLink to="/timeline">成长经历</NavLink>
+          <a className="github" href="https://github.com/Cynthia5810" target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={16}/></a>
+        </nav>
       </div>
-
-      {mobileOpen && (
-        <div className="md:hidden bg-white/95 backdrop-blur-md border-t border-slate-100 shadow-lg">
-          {NAV_ITEMS.map(item => (
-            <button
-              key={item.label}
-              onClick={() => handleNav(item)}
-              className={`w-full text-left px-6 py-4 text-sm font-medium border-b border-slate-50 last:border-0 transition-colors
-                ${isActive(item) ? 'text-indigo-600 bg-indigo-50' : 'text-slate-700 hover:bg-slate-50'}`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      )}
-    </nav>
+    </header>
   );
 }
