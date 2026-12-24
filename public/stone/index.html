@@ -574,7 +574,7 @@ choose(0);
 </script>
 <script>// Load local clips independently so the cover can be painted first.
 const soundtrack=(()=>{
- const data={score:'./score.mp3?v=violin1',tap:'./tap.wav',split:'./split.wav',coins:'./coins.wav'};
+ const data={score:'./score.mp3?v=keys1',tap:'./tap.wav',split:'./split.wav',coins:'./coins.wav'};
  const btn=$('#audioBtn');
  let ctx,master,bed,gain,enabled=null,library=null,active=true,variant=0,lastHit=-Infinity;
  const bank={};
@@ -622,7 +622,7 @@ const soundtrack=(()=>{
     master.gain.cancelScheduledValues(when);master.gain.setValueAtTime(1,when);
     bed=ctx.createBufferSource();gain=ctx.createGain();
     bed.buffer=bank.score;bed.loop=true;bed.connect(gain);gain.connect(master);
-    gain.gain.setValueAtTime(0,when);gain.gain.linearRampToValueAtTime(.39,when+.16);
+    gain.gain.setValueAtTime(0,when);gain.gain.linearRampToValueAtTime(.43,when+.16);
     bed.start(when,0);
    }).catch(silentFailure)
   }catch{silentFailure()}
